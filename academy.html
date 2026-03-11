@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동아리 개강총회 출석체크</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+        #searchInput {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eef0f2;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        #searchInput:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .member-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f1f3f5;
+            transition: background-color 0.2s;
+        }
+        .member-item:last-child {
+            border-bottom: none;
+        }
+        .member-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .member-name {
+            font-weight: 600;
+            color: #212529;
+        }
+        .member-dept {
+            font-size: 0.85rem;
+            color: #868e96;
+        }
+        .btn-check {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: #e9ecef;
+            color: #495057;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-check.present {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-check.present::before {
+            content: '✓ ';
+        }
+        .stats {
+            margin-top: 2rem;
+            text-align: right;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>개강총회 출석부</h1>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="이름 또는 학과로 검색하세요...">
+        </div>
+
+        <ul class="member-list" id="memberList">
+            <!-- 멤버 목록은 JS에서 생성됩니다 -->
+        </ul>
+
+        <div class="stats">
+            참석 인원: <span id="presentCount">0</span> / <span id="totalCount">0</span>
+        </div>
+    </div>
+
+    <script>
+        // 동아리 명단 (가나다 순으로 자동 정렬됩니다)
+        const members = [
+            { id: 1, name: '김경원', dept: '', present: false },
+            { id: 2, name: '이다연', dept: '', present: false },
+            { id: 3, name: '박태연', dept: '', present: false },
+            { id: 4, name: '한봄', dept: '', present: false },
+            { id: 5, name: '최예림', dept: '', present: false },
+            { id: 6, name: '강시은', dept: '', present: false },
+            { id: 7, name: '신수민', dept: '', present: false },
+            { id: 8, name: '이진원', dept: '', present: false },
+            { id: 9, name: '안민우', dept: '', present: false },
+            { id: 10, name: '정은지', dept: '', present: false },
+            { id: 11, name: '나이슬', dept: '', present: false },
+            { id: 12, name: '유종윤', dept: '', present: false },
+            { id: 13, name: '민윤후', dept: '', present: false },
+            { id: 14, name: '제렌', dept: '', present: false },
+            { id: 15, name: '이하준', dept: '', present: false },
+            { id: 16, name: '정재용', dept: '', present: false },
+            { id: 17, name: '서효림', dept: '', present: false },
+            { id: 18, name: '서민정', dept: '', present: false },
+            { id: 19, name: '김은솔', dept: '', present: false },
+        ];
+
+        // 가나다 순으로 정렬
+        members.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+        const memberListElement = document.getElementById('memberList');
+        const searchInput = document.getElementById('searchInput');
+        const presentCountElement = document.getElementById('presentCount');
+        const totalCountElement = document.getElementById('totalCount');
+
+        function updateStats() {
+            const presentCount = members.filter(m => m.present).length;
+            presentCountElement.textContent = presentCount;
+            totalCountElement.textContent = members.length;
+        }
+
+        function renderMembers(filter = '') {
+            memberListElement.innerHTML = '';
+            const filteredMembers = members.filter(m => 
+                m.name.includes(filter) || m.dept.includes(filter)
+            );
+
+            filteredMembers.forEach(member => {
+                const li = document.createElement('li');
+                li.className = 'member-item';
+                
+                li.innerHTML = `
+                    <div class="member-info">
+                        <span class="member-name">${member.name}</span>
+                        <span class="member-dept">${member.dept}</span>
+                    </div>
+                    <button class="btn-check ${member.present ? 'present' : ''}" 
+                            onclick="toggleAttendance(${member.id})">
+                        ${member.present ? '출석완료' : '출석체크'}
+                    </button>
+                `;
+                memberListElement.appendChild(li);
+            });
+        }
+
+        window.toggleAttendance = function(id) {
+            const member = members.find(m => m.id === id);
+            if (member) {
+                member.present = !member.present;
+                renderMembers(searchInput.value);
+                updateStats();
+            }
+        };
+
+        searchInput.addEventListener('input', (e) => {
+            renderMembers(e.target.value);
+        });
+
+        // 초기 렌더링
+        renderMembers();
+        updateStats();
+    </script>
+</body>
+</html>
